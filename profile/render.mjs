@@ -136,6 +136,9 @@ function iconSvg(iconName, x, y, size, color, fallbackLabel) {
     const viewBox = icon.svg.match(/viewBox="([^"]+)"/)?.[1] ?? '0 0 24 24';
     return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="${viewBox}"><path fill="${color ?? `#${icon.hex}`}" d="${icon.path}"/></svg>`;
   }
+  if (iconName === 'siLinkedin') {
+    return `<g transform="translate(${x} ${y})"><rect width="${size}" height="${size}" rx="5" fill="#0a66c2"/><text x="${size / 2}" y="${size * 0.74}" text-anchor="middle" fill="#fff" style="font-family:Arial,sans-serif;font-size:${size * 0.62}px;font-weight:700">in</text></g>`;
+  }
   return `<g transform="translate(${x} ${y})" fill="none" stroke="${color ?? '#8d7bb5'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="${size - 4}" height="${size - 4}" rx="5"/><path d="M7 ${size / 2}h${size - 14}M${size / 2} 7v${size - 14}"/>${text(size / 2, size / 2 + 4, fallbackLabel.slice(0, 1).toUpperCase(), 10, 'text', 'text-anchor="middle" stroke="none"')}</g>`;
 }
 
@@ -539,10 +542,10 @@ function projectCard(mode, index) {
 
 function linkCard(mode, index) {
   const link = config.links[index];
-  const x = 32 + index * 414;
+  const x = 32;
   const y = 20;
   const ornament = tile(x + 373, y + 12, 6, mode, 4, 2);
-  return sequenceGroup(`${panel(x, y, 398, 78, mode, 15)}${iconSvg(linkIcons[link.icon], x + 24, y + 26, 26, null, link.label)}${text(x + 72, y + 48, link.label, 14)}${text(x + 360, y + 48, 'OPEN  >', 9, 'muted', 'text-anchor="end"')}${ornament}`);
+  return `${panel(x, y, 398, 78, mode, 15)}${iconSvg(linkIcons[link.icon], x + 24, y + 26, 26, null, link.label)}${text(x + 72, y + 48, link.label, 14)}${text(x + 360, y + 48, 'OPEN  >', 9, 'muted', 'text-anchor="end"')}${ornament}`;
 }
 
 function footer(mode) {
