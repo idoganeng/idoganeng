@@ -1,0 +1,90 @@
+{
+  "username": "idoganeng",
+  "name": "IBRAHIM",
+  "role": "Computer Engineering Student",
+  "location": "İstanbul, Türkiye",
+  "avatar": "profile/avatar.png",
+  "about": [
+    {
+      "date": "bugün",
+      "message": "olist veri setiyle uçtan uca makine öğrenmesi projesi ve n8n otomasyonları geliştiriyorum"
+    },
+    {
+      "date": "bu hafta",
+      "message": "STM32F4 çevre birimleri (GPIO, ADC, Timer, DMA) ve haberleşme protokolleri (UART, SPI, I2C) üzerine çalışıyorum"
+    },
+    {
+      "date": "geçen ay",
+      "message": "Unity ve C# ile kişisel mobil oyun projemi geliştiriyorum"
+    },
+    {
+      "date": "2024",
+      "message": "Tekirdağ Namık Kemal Üniversitesi Bilgisayar Mühendisliği bölümüne başladım"
+    }
+  ],
+  "tools": [
+    "C",
+    "C++",
+    "C#",
+    "Python",
+    "Git",
+    "GitHub",
+    "VS Code",
+    "Docker",
+    "Unity",
+    "Blender",
+    "STM32",
+    "n8n",
+    "ChatGPT",
+    "Claude",
+    "Gemini",
+    "Cybersecurity"
+  ],
+  "projects": [
+    {
+      "name": "Repo Adı 1",
+      "url": "https://github.com/idoganeng/REPO-1",
+      "description": "BMB315 dönem projesi: React, Node.js ve PostgreSQL tabanlı Haber Portalı",
+      "language": "JavaScript",
+      "tags": ["React", "Node.js", "Docker"]
+    },
+    {
+      "name": "Repo Adı 2",
+      "url": "https://github.com/idoganeng/REPO-2",
+      "description": "Olist e-ticaret veri seti üzerinde veri keşfi ve makine öğrenmesi modeli",
+      "language": "Python",
+      "tags": ["Pandas", "ML", "Jupyter"]
+    },
+    {
+      "name": "Repo Adı 3",
+      "url": "https://github.com/idoganeng/REPO-3",
+      "description": "Kişisel Unity mobil oyun projesi ve oyun mekanikleri",
+      "language": "C#",
+      "tags": ["Unity", "Blender"]
+    },
+    {
+      "name": "Repo Adı 4",
+      "url": "https://github.com/idoganeng/REPO-4",
+      "description": "Gmail ve Gemini API entegreli otomatik e-posta sınıflandırma iş akışı",
+      "language": "JSON",
+      "tags": ["n8n", "Docker", "API"]
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/idoganeng",
+      "icon": "github"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://linkedin.com/in/ibrahim-doğan-1370a0445",
+      "icon": "linkedin"
+    },
+    {
+      "label": "Email",
+      "url": "mailto:idogan.eng@gmail.com",
+      "icon": "email"
+    }
+  ]
+}
