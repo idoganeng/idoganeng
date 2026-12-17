@@ -18,7 +18,7 @@ const repositoryFields = `
   url
   stargazerCount
   primaryLanguage { name color }
-  languages(first: 100, orderBy: SIZE) {
+  languages(first: 100, orderBy: { field: SIZE, direction: DESC }) {
     edges {
       size
       node { name color }
