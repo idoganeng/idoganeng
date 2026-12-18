@@ -205,17 +205,16 @@ const pixelGlyphs = {
   '9': ['01110', '10001', '10001', '01111', '00001', '00001', '01110']
 };
 
-function pixelText(value, x, y, unit, mode, level = 6) {
+function pixelText(value, x, y, unit, mode, level = 6, pitchX = unit, pitchY = unit, radius = Math.max(1, unit * 0.12), customColor) {
   const cells = [];
   const normalized = value.toUpperCase();
-  const glyphWidth = 5 * unit;
   normalized.split('').forEach((character, characterIndex) => {
     const glyph = pixelGlyphs[character];
     if (!glyph) return;
     glyph.forEach((row, rowIndex) => {
       [...row].forEach((filled, columnIndex) => {
         if (filled === '1') {
-          cells.push(tile(x + characterIndex * (glyphWidth + unit) + columnIndex * unit, y + rowIndex * unit, unit, mode, level, Math.max(1, unit * 0.12)));
+          cells.push(tile(x + characterIndex * 6 * pitchX + columnIndex * pitchX, y + rowIndex * pitchY, unit, mode, level, radius, '', '', customColor));
         }
       });
     });
@@ -290,9 +289,7 @@ async function svgDocument(width, height, mode, body, options = {}) {
     text{font-family:JetBrainsMono,monospace;fill:${colors.text}}
     .muted{fill:${colors.muted}}.faint{fill:${colors.faint}}.accentText{fill:${colors.accent[5]}}
     ${animation}
-    .shine{animation:shine 12s ease-in-out infinite;transform-box:fill-box}
-    @keyframes shine{0%,22%{opacity:0;transform:translateX(-620px)}26%{opacity:.42}39%{opacity:0;transform:translateX(660px)}100%{opacity:0;transform:translateX(660px)}}
-    @media(prefers-reduced-motion:reduce){.tile{animation:none!important;opacity:1!important;transform:none!important}.shine{animation:none!important;opacity:0!important}[class^="flip-"]{animation:none!important;transform:none!important}[class^="sequence-"]{animation:none!important;opacity:1!important}[class^="branch-"]{animation:none!important;stroke-dashoffset:0!important}[class^="highlight-"]{animation:none!important}}
+    @media(prefers-reduced-motion:reduce){.tile{animation:none!important;opacity:1!important;transform:none!important}[class^="flip-"]{animation:none!important;transform:none!important}[class^="sequence-"]{animation:none!important;opacity:1!important}[class^="branch-"]{animation:none!important;stroke-dashoffset:0!important}[class^="highlight-"]{animation:none!important}}
   `;
   animatedCells.length = 0;
   animatedFlips.length = 0;
@@ -316,53 +313,59 @@ const heading = (title, mode) => `${text(38, 48, title, 19)}${text(38, 72, 'idog
 
 async function header(mode) {
   const colors = palette[mode];
-  const { data: pixels, info } = await sharp(path.join(root, config.avatar))
-    .resize(40, 40, { fit: 'cover', position: 'attention' })
+  const avatarPath = path.join(root, config.avatar);
+  const gridSize = 48;
+  const { data: pixels, info } = await sharp(avatarPath)
+    .linear(1.2, -24)
+    .sharpen(1)
+    .resize(gridSize, gridSize, { fit: 'cover', position: 'attention' })
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
   const squares = [];
-  const size = 7.5;
-  const gap = 1.15;
+  const size = 6.2;
+  const gap = 1;
   const originX = 71;
   const originY = 38;
-  for (let y = 0; y < 40; y += 1) {
-    for (let x = 0; x < 40; x += 1) {
-      const offset = (y * 40 + x) * info.channels;
+  for (let y = 0; y < gridSize; y += 1) {
+    for (let x = 0; x < gridSize; x += 1) {
+      const offset = (y * gridSize + x) * info.channels;
       const luminance = (pixels[offset] * 0.2126 + pixels[offset + 1] * 0.7152 + pixels[offset + 2] * 0.0722);
-      const level = Math.max(0, Math.min(6, Math.floor(luminance / 256 * 7)));
-      const isFlat = luminance > 246 && Math.abs(pixels[offset] - pixels[offset + 1]) < 4 && Math.abs(pixels[offset + 1] - pixels[offset + 2]) < 4;
-      squares.push(tile(originX + x * (size + gap), originY + y * (size + gap), size, mode, isFlat ? 0 : level, 2));
+      const luminanceLevel = Math.max(0, Math.min(6, Math.floor(luminance / 256 * 7)));
+      const level = mode === 'light' ? 6 - luminanceLevel : luminanceLevel;
+      const isBackground = x < 4 || x >= gridSize - 4 || y < 2 || y >= gridSize - 2;
+      squares.push(tile(originX + x * (size + gap), originY + y * (size + gap), size, mode, isBackground ? 0 : level, 2));
     }
   }
 
-  const grid = [];
-  const seed = stableNumber(config.username);
-  for (let col = 0; col < 51; col += 1) {
-    for (let row = 0; row < 7; row += 1) {
-      const value = (seed + col * 37 + row * 53 + col * row * 13) % 17;
-      const level = value < 7 ? 0 : Math.min(5, Math.floor(value / 3));
-      const x = 515 + col * 13;
-      const y = 92 + row * 16;
-      grid.push(tile(x, y, 9.5, mode, level, 2, `opacity="${value < 7 ? 0.65 : 0.24}"`));
+  const name = config.name.toUpperCase();
+  const nameColumns = name.length * 6 + 3;
+  const nameRows = 9;
+  const nameOriginX = 541;
+  const nameOriginY = 92;
+  const nameCellSize = 9.5;
+  const namePitchX = 13;
+  const namePitchY = 16;
+  const nameColumn = 2;
+  const nameGrid = [];
+  for (let col = 0; col < nameColumns; col += 1) {
+    for (let row = 0; row < nameRows; row += 1) {
+      const x = nameOriginX + col * namePitchX;
+      const y = nameOriginY + row * namePitchY;
+      nameGrid.push(`<rect class="name-grid-cell" x="${x}" y="${y}" width="${nameCellSize}" height="${nameCellSize}" rx="2" fill="${colors.accent[0]}"/>`);
     }
   }
-  const name = config.name.toUpperCase();
-  const nameScale = name.length > 10 ? 11 : 14;
-  const nameWidth = name.length * 6 * nameScale;
-  const nameX = 515 + Math.max(0, (650 - nameWidth) / 2);
-  const nameY = 125;
-  const nameArt = pixelText(name, nameX, nameY, nameScale, mode, 6);
+  const nameX = nameOriginX + nameColumn * namePitchX;
+  const nameY = nameOriginY + namePitchY;
+  const nameArt = pixelText(name, nameX, nameY, nameCellSize, mode, 6, namePitchX, namePitchY, 2, colors.accent[6]);
   const role = config.role;
   const roleSize = role.length > 56 ? 12 : 14;
   return `
     ${panel(32, 24, 408, 372, mode, 20)}
     ${squares.join('')}
     ${text(526, 61, 'ENGINEERING / BUILDING / LEARNING', 11, 'muted')}
-    ${grid.join('')}
+    ${nameGrid.join('')}
     ${nameArt}
-    <defs><linearGradient id="nameSweep" x1="0" x2="1"><stop offset="0" stop-color="${colors.background}" stop-opacity="0"/><stop offset=".48" stop-color="${colors.accent[6]}" stop-opacity=".85"/><stop offset="1" stop-color="${colors.background}" stop-opacity="0"/></linearGradient></defs>
-    <rect class="shine" x="515" y="86" width="690" height="118" fill="url(#nameSweep)"/>
     ${text(526, 292, role, roleSize, 'muted')}
     ${text(526, 332, config.location, 14, 'accentText')}
     ${text(526, 370, `github.com/${config.username}`, 12, 'muted')}
