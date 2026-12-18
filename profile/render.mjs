@@ -381,7 +381,7 @@ function aboutCard(mode) {
     const messageSize = item.message.length > 95 ? 10 : 11;
     return `${line}${sequenceGroup(`${tile(51, y - 10, 15, mode, 4 + (index % 3), 4)}${text(81, y, hash, 12, 'accentText')}${text(154, y, label, 11, 'muted')}${text(315, y, item.message, messageSize)}${text(1170, y, item.date, 11, 'muted', 'text-anchor="end"')}`)}`;
   }).join('');
-  return `${heading('ABOUT  /  git log --graph', mode)}${panel(32, 91, 1216, 286, mode)}${text(54, 118, '*  (main)', 11, 'muted')}${rows}${text(54, 357, '4 commits  /  newest first', 11, 'muted')}`;
+  return `${heading('ABOUT  /  git log --graph', mode)}${panel(32, 91, 1216, 286, mode)}${text(54, 111, '*  (main)', 11, 'muted')}${rows}${text(54, 357, '4 commits  /  newest first', 11, 'muted')}`;
 }
 
 function stackCard(mode) {
